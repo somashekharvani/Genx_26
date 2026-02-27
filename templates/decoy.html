@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Security Intrusion Detected</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            color: red;
+            font-family: monospace;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 40px;
+            font-size: 30px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.4; }
+        }
+
+        .box {
+            margin: 30px auto;
+            width: 600px;
+            padding: 20px;
+            border: 2px solid red;
+            box-shadow: 0 0 20px red;
+        }
+
+        .fake-data {
+            text-align: left;
+            margin-top: 20px;
+            color: #ff4444;
+        }
+
+        .countdown {
+            margin-top: 20px;
+            font-size: 18px;
+            color: orange;
+        }
+
+    </style>
+</head>
+<body>
+
+<h1>⚠ INTRUSION DETECTED ⚠</h1>
+
+<div class="box">
+
+    <p>Unauthorized access attempt recorded.</p>
+    <p>Session is being actively monitored.</p>
+    <p>Honeypot environment activated.</p>
+
+    <div class="fake-data">
+        <h3>Confidential VIP Record (Decoy)</h3>
+        <p>Patient ID: VIP-78421</p>
+        <p>Name: John Confidential</p>
+        <p>Diagnosis: Classified Oncology Case</p>
+        <p>Security Flag: Restricted Access Only</p>
+    </div>
+
+    <div class="fake-data">
+        <h3>Tracking Details</h3>
+        <p>IP Address: 192.168.1.78 (Simulated)</p>
+        <p>Device Fingerprint: ZX-991-AI</p>
+        <p>Threat Level: HIGH</p>
+    </div>
+
+    <div class="countdown">
+        Redirecting to secure login in <span id="timer">10</span> seconds...
+    </div>
+
+</div>
+
+<script>
+
+let timeLeft = 10;
+
+let countdown = setInterval(function(){
+    timeLeft--;
+    document.getElementById("timer").innerText = timeLeft;
+
+    if(timeLeft <= 0){
+        clearInterval(countdown);
+        window.location.href = "/";
+    }
+}, 1000);
+
+</script>
+
+</body>
+</html>

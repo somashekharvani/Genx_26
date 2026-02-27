@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Paper Upload</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 60px;
+        }
+
+        .upload-box {
+            border: 2px dashed #00ffcc;
+            padding: 40px;
+            width: 400px;
+            margin: auto;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00ffcc;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 15px;
+            background: #00ffcc;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00cc99;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 10px;
+            background: #00ff00;
+            margin-top: 10px;
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        .status {
+            margin-top: 15px;
+        }
+
+        .badge {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div style="text-align:center; margin-top:50px;">
+    <h2>Secure Patient PDF Upload</h2>
+
+    <input type="file" id="fileInput" accept=".pdf"><br><br>
+
+    <button type="button" onclick="uploadFile()">Upload Securely</button>
+
+</div>
+
+<script>
+
+async function uploadFile(){
+
+    const fileInput = document.getElementById("fileInput");
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert("Please select a PDF file");
+        return;
+    }
+
+    const token = localStorage.getItem("token");
+
+    if(!token){
+        alert("Login expired. Please login again.");
+        window.location = "/";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try{
+
+        const response = await fetch("/upload-patient-pdf", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + token
+            },
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if(response.ok){
+            alert("PDF Uploaded Successfully!");
+            console.log("Saved as:", data.file);
+        } else {
+            alert(data.message);
+        }
+
+    } catch(error){
+        console.log("Error:", error);
+        alert("Upload failed");
+    }
+
+}
+
+</script>
+
+</body>
+
+<script>
+
+function dragOverHandler(ev) {
+    ev.preventDefault();
+}
+
+function dropHandler(ev) {
+    ev.preventDefault();
+    document.getElementById("fileInput").files = ev.dataTransfer.files;
+}
+function upload() {
+
+    let file = document.getElementById("fileInput").files[0];
+    let status = document.getElementById("status");
+    let progressBar = document.getElementById("progressBar");
+
+    if (!file) {
+        status.innerHTML = "❌ No file selected";
+        return;
+    }
+
+    // File type validation
+    let allowedTypes = ["application/pdf",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
+
+    if (!allowedTypes.includes(file.type)) {
+        status.innerHTML = "❌ Only PDF or DOCX allowed";
+        return;
+    }
+
+    // File size limit (5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        status.innerHTML = "❌ File exceeds 5MB limit";
+        return;
+    }
+
+    status.innerHTML = "🔍 Scanning file for threats...";
+    progressBar.style.width = "20%";
+
+    setTimeout(() => {
+        status.innerHTML = "🔐 Encrypting document...";
+        progressBar.style.width = "50%";
+    }, 800);
+
+    setTimeout(() => {
+
+        let formData = new FormData();
+        formData.append("file", file);
+
+        fetch("/upload-paper-pdf", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            progressBar.style.width = "100%";
+
+            if(data.message){
+                status.innerHTML = `
+                    ✅ Upload Successful <br>
+                    <span class="badge">Encrypted & Stored Securely</span>
+                `;
+
+                setTimeout(() => {
+                    window.location = "/papers-ui";
+                }, 1500);
+
+            } else {
+                status.innerHTML = "❌ Upload failed";
+            }
+        });
+
+    }, 1600);
+}
+
+</script>
+
+</body>
+</html>

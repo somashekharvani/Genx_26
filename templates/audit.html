@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ZT-AI Shield | Audit Intelligence</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+
+body{
+background: radial-gradient(circle at top,#0f2027,#000000);
+color:#00ffcc;
+font-family:Segoe UI;
+margin:0;
+text-align:center;
+}
+
+h1{
+margin-top:20px;
+letter-spacing:2px;
+}
+
+.controls{
+margin:20px;
+}
+
+input{
+padding:8px;
+width:250px;
+border-radius:6px;
+border:none;
+}
+
+button{
+padding:8px 15px;
+margin:5px;
+background:#00ffcc;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#00cc99;
+box-shadow:0 0 10px #00ffcc;
+}
+
+table{
+margin:auto;
+width:95%;
+border-collapse:collapse;
+background:rgba(0,255,204,0.05);
+box-shadow:0 0 20px rgba(0,255,204,0.3);
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+th{
+background:rgba(0,0,0,0.5);
+}
+
+.low{color:#00ff00;}
+.medium{color:#ffaa00;}
+.high{color:#ff3300;font-weight:bold;}
+.critical{
+color:white;
+background:red;
+font-weight:bold;
+animation:flash 1s infinite;
+}
+
+@keyframes flash{
+50%{background:#550000;}
+}
+
+.status-indicator{
+margin-top:10px;
+font-size:13px;
+opacity:0.8;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🛡 Audit Intelligence Console</h1>
+<p>Real-Time Behavioral Monitoring & Forensics</p>
+
+<div class="controls">
+<input type="text" id="search" placeholder="Search user or action..." onkeyup="filterLogs()">
+<button onclick="loadLogs()">Refresh</button>
+<button onclick="exportLogs()">Export JSON</button>
+<button onclick="goBack()">    
+Dashboard</button>
+</div>
+
+<h3>Total Logs: <span id="logCount">0</span></h3>
+<div class="status-indicator">Auto Refresh: every 168 hours</div>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>User</th>
+<th>Action</th>
+<th>Risk</th>
+<th>Timestamp</th>
+</tr>
+</thead>
+<tbody id="logTable"></tbody>
+</table>
+
+<script>
+
+let allLogs=[];
+
+function loadLogs(){
+fetch("/audit_logs",{
+headers:{ "Authorization":"Bearer "+localStorage.getItem("token")}
+})
+.then(res=>res.json())
+.then(data=>{
+allLogs=data.logs||[];
+document.getElementById("logCount").innerText=allLogs.length;
+displayLogs(allLogs);
+});
+}
+
+function displayLogs(logs){
+let table=document.getElementById("logTable");
+table.innerHTML="";
+
+logs.forEach(log=>{
+
+let risk=log[3];
+let riskClass="low";
+
+if(risk>=70) riskClass="critical";
+else if(risk>60) riskClass="high";
+if(risk >= 70){
+}
+else if(risk>30) riskClass="medium";
+
+let highlight = log[2].includes("EXFILTRATION") ? "critical" : riskClass;
+
+let row=`
+<tr>
+<td>${log[0]}</td>
+<td>${log[1]}</td>
+<td>${log[2]}</td>
+<td class="${highlight}">${risk}</td>
+<td>${log[4]}</td>
+</tr>
+`;
+
+table.innerHTML+=row;
+});
+}
+
+function filterLogs(){
+let keyword=document.getElementById("search").value.toLowerCase();
+let filtered=allLogs.filter(log =>
+log[1].toLowerCase().includes(keyword) ||
+log[2].toLowerCase().includes(keyword)
+);
+displayLogs(filtered);
+}
+
+function exportLogs(){
+let dataStr="data:text/json;charset=utf-8,"+
+encodeURIComponent(JSON.stringify(allLogs,null,2));
+
+let downloadAnchor=document.createElement('a');
+downloadAnchor.setAttribute("href",dataStr);
+downloadAnchor.setAttribute("download","audit_logs.json");
+document.body.appendChild(downloadAnchor);
+downloadAnchor.click();
+downloadAnchor.remove();
+}
+
+setInterval(loadLogs,10000);
+loadLogs();
+
+function goBack(){
+    window.location.href="/dashboard-ui";
+} 
+
+</script>
+
+</body>
+</html>

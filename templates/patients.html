@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Patient Records</title>
+<style>
+body{
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+table{
+margin:40px auto;
+border-collapse:collapse;
+width:80%;
+}
+
+th, td{
+padding:12px;
+border:1px solid #00ffcc;
+}
+
+th{
+background:#00ffcc;
+color:black;
+}
+
+button{
+padding:6px 12px;
+background:#00ffcc;
+border:none;
+border-radius:5px;
+cursor:pointer;
+}
+
+button:hover{
+background:#00cc99;
+}
+</style>
+</head>
+<body>
+
+<h1>🏥 Patient Records - Demo Dataset</h1>
+
+<table id="patientTable">
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>Age</th>
+<th>Condition</th>
+<th>Department</th>
+<th>Secure Download</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+<script>
+
+async function loadPatients(){
+
+let token = localStorage.getItem("token");
+
+let response = await fetch("/patients",{
+headers:{
+"Authorization":"Bearer "+token
+}
+});
+
+let data = await response.json();
+
+let table = document.querySelector("#patientTable tbody");
+table.innerHTML="";
+
+data.patients.forEach(p=>{
+
+let row = `
+<tr>
+<td>${p.id}</td>
+<td>${p.name}</td>
+<td>${p.age}</td>
+<td>${p.condition}</td>
+<td>${p.department}</td>
+<td><button onclick="downloadPatient(${p.id})">Download</button></td>
+</tr>
+`;
+
+table.innerHTML += row;
+
+});
+
+}
+
+function downloadPatient(id){
+window.location.href="/download-ui";
+}
+
+loadPatients();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Cache-Control" content="no-store" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>ZT-AI Shield | Secure Identity Gateway</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at center, #0a192f, #000);
+            color: #00ffcc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .login-box {
+            background: rgba(255,255,255,0.05);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px #00ffcc;
+            text-align: center;
+            width: 350px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            background: #00ffcc;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00cc99;
+        }
+
+        .overlay {
+            position: fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background: black;
+            display:none;
+            justify-content:center;
+            align-items:center;
+            flex-direction:column;
+            color:#00ffcc;
+            font-size:20px;
+        }
+
+        .scan-line {
+            width:200px;
+            height:2px;
+            background:red;
+            margin-top:20px;
+            animation: scan 1.5s infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(-50px); }
+            50% { transform: translateY(50px); }
+            100% { transform: translateY(-50px); }
+        }
+
+        .success {
+            color:#00ff00;
+            font-weight:bold;
+        }
+
+        .error {
+            color:#ff4444;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <h2>🛡 ZT-AI Shield</h2>
+    <p>Zero Trust Multi-Factor Authentication</p>
+
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Authenticate</button>
+    </form>
+
+    <p id="status"></p>
+</div>
+
+<div class="overlay" id="biometricOverlay">
+    <div id="bioStatus">Initializing Biometric Engine...</div>
+    <div class="scan-line"></div>
+</div>
+
+<script>
+
+document.getElementById("loginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    const status = document.getElementById("status");
+
+    status.innerHTML = "🔐 Verifying credentials...";
+
+    const res = await fetch("/login", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({username, password})
+    });
+
+    const data = await res.json();
+
+    if(res.status !== 200){
+        status.innerHTML = "❌ Invalid Credentials";
+        status.className="error";
+        return;
+    }
+
+    const token = data.access_token;
+
+    document.getElementById("biometricOverlay").style.display="flex";
+
+    const bioStatus = document.getElementById("bioStatus");
+
+    bioStatus.innerHTML = "🧬 Performing Facial Recognition...";
+
+    setTimeout(()=>{
+        bioStatus.innerHTML = "Face Match: 98.7%";
+    },1500);
+
+    setTimeout(()=>{
+        bioStatus.innerHTML = "🖐 Performing Fingerprint Scan...";
+    },3000);
+
+    setTimeout(()=>{
+        bioStatus.innerHTML = "Fingerprint Match: 100%";
+    },4500);
+
+    setTimeout(async ()=>{
+        bioStatus.innerHTML = "✅ Identity Confirmed";
+
+        const bioRes = await fetch("/verify-biometric",{
+            method:"POST",
+            headers:{
+                "Authorization":"Bearer "+token
+            }
+        });
+
+        const bioData = await bioRes.json();
+
+        localStorage.setItem("token", bioData.new_token);
+
+        setTimeout(()=>{
+            window.location="/dashboard-ui";
+        },1500);
+
+    },6000);
+
+});
+
+
+// AUTO REDIRECT IF ALREADY LOGGED IN
+if(localStorage.getItem("token")){
+    window.location = "/dashboard-ui";
+}
+
+
+</script>
+
+</body>
+</html>

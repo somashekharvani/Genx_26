@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin VIP Control</title>
+<style>
+body{
+background:#0a192f;
+color:#00ffcc;
+font-family:Segoe UI;
+padding:20px;
+}
+.card{
+border:1px solid #00ffcc;
+padding:10px;
+margin:10px;
+box-shadow:0 0 10px #00ffcc;
+}
+button{
+background:#00ffcc;
+border:none;
+padding:6px;
+margin:5px;
+cursor:pointer;
+}
+button:hover{
+background:#00cc99;
+}
+</style>
+</head>
+<body>
+
+<h2>🛡 VIP Governance Console</h2>
+<div id="requests"></div>
+
+<script>
+
+function loadRequests(){
+fetch("/vip-requests",{
+headers:{ "Authorization":"Bearer "+localStorage.getItem("token")}
+})
+.then(res=>res.json())
+.then(data=>{
+let output="";
+data.requests.forEach(req=>{
+output+=`
+<div class="card">
+User: ${req[1]}<br>
+Requested: ${req[3]}<br>
+<button onclick="approve(${req[0]})">Approve</button>
+<button onclick="reject(${req[0]})">Reject</button>
+</div>`;
+});
+document.getElementById("requests").innerHTML=output;
+});
+}
+
+function approve(id){
+fetch("/approve-vip/"+id,{
+method:"POST",
+headers:{ "Authorization":"Bearer "+localStorage.getItem("token")}
+}).then(()=>loadRequests());
+}
+
+function reject(id){
+fetch("/reject-vip/"+id,{
+method:"POST",
+headers:{ "Authorization":"Bearer "+localStorage.getItem("token")}
+}).then(()=>loadRequests());
+}
+
+setInterval(loadRequests,3000); // 🔥 Live refresh
+loadRequests();
+
+</script>
+
+</body>
+</html>

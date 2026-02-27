@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>VIP Governance Console</title>
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+body{
+background:#0f2027;
+color:#00ffcc;
+font-family:Segoe UI;
+text-align:center;
+margin:0;
+}
+
+.container{
+margin-top:40px;
+}
+
+.card{
+background:rgba(0,255,204,0.05);
+padding:25px;
+width:800px;
+margin:auto;
+border-radius:10px;
+box-shadow:0 0 20px #00ffcc;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #00ffcc;
+padding:10px;
+}
+
+button{
+padding:6px 12px;
+margin:5px;
+cursor:pointer;
+background:#00ffcc;
+border:none;
+font-weight:bold;
+}
+
+button:hover{
+background:#00cc99;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 VIP Governance Control</h1>
+
+<div class="card">
+
+<!-- Doctor Request Button -->
+<button id="requestBtn" onclick="requestVIP()">Request VIP Access</button>
+
+<h3 id="status"></h3>
+
+<h3>VIP Approval Panel</h3>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>User</th>
+<th>Status</th>
+<th>Requested At</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="vipTable"></tbody>
+
+</table>
+
+</div>
+</div>
+
+<script>
+
+let currentRole = "";
+
+/* =========================
+   GET USER ROLE
+========================= */
+function checkRole(){
+fetch("/dashboard",{
+headers:{
+"Authorization":"Bearer "+localStorage.getItem("token")
+}
+})
+.then(res=>res.json())
+.then(data=>{
+currentRole = data.role;
+
+// Only doctor sees request button
+if(currentRole !== "doctor"){
+document.getElementById("requestBtn").style.display="none";
+}
+});
+}
+
+/* =========================
+   DOCTOR REQUEST VIP
+========================= */
+function requestVIP(){
+fetch("/request-vip",{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+localStorage.getItem("token")
+}
+})
+.then(res=>res.json())
+.then(data=>{
+document.getElementById("status").innerHTML=data.message;
+loadVIPRequests();
+});
+}
+
+/* =========================
+   LOAD VIP REQUESTS
+========================= */
+function loadVIPRequests(){
+fetch("/vip-requests",{
+headers:{
+"Authorization":"Bearer "+localStorage.getItem("token")
+}
+})
+.then(res=>res.json())
+.then(data=>{
+
+let table=document.getElementById("vipTable");
+table.innerHTML="";
+
+if(!data.requests) return;
+
+data.requests.forEach(req=>{
+
+let row="<tr>";
+row+="<td>"+req[0]+"</td>";
+row+="<td>"+req[1]+"</td>";
+row+="<td>"+req[2]+"</td>";
+row+="<td>"+req[3]+"</td>";
+
+if(currentRole==="admin" && req[2]==="PENDING"){
+row+=`
+<td>
+<button onclick="approveVIP(${req[0]})">Approve</button>
+<button onclick="rejectVIP(${req[0]})">Reject</button>
+</td>
+`;
+}else{
+row+="<td>-</td>";
+}
+
+row+="</tr>";
+table.innerHTML+=row;
+
+});
+
+});
+}
+
+/* =========================
+   APPROVE
+========================= */
+function approveVIP(id){
+fetch("/approve-vip/"+id,{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+localStorage.getItem("token")
+}
+})
+.then(()=>loadVIPRequests());
+}
+
+/* =========================
+   REJECT
+========================= */
+function rejectVIP(id){
+fetch("/reject-vip/"+id,{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+localStorage.getItem("token")
+}
+})
+.then(()=>loadVIPRequests());
+}
+
+checkRole();
+loadVIPRequests();
+setInterval(loadVIPRequests,5000);
+
+</script>
+
+</body>
+</html>

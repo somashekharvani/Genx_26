@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Patient Data Access</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 40px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            padding: 25px;
+            margin: 20px auto;
+            width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px #00ffcc;
+        }
+
+        input {
+            padding: 10px;
+            width: 200px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #00ffcc;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00cc99;
+        }
+
+        .low { color:#00ff00; }
+        .medium { color:#ffaa00; }
+        .high {
+            color:#ff0000;
+            font-weight:bold;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0.5; }
+        }
+
+        .watermark-box {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 6px;
+        }
+
+        .badge {
+            background: #00ffcc;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: black;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📥 Secure Patient Data Console</h1>
+    <p>Zero Trust Protected Access</p>
+
+    <div class="card">
+
+        <input type="text" id="pid" placeholder="Enter File Name (example: doctor_1730xxxx.pdf)">
+        <button onclick="secureDownload()">Download Patient</button>
+
+        <div id="status"></div>
+        <div id="result"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function secureDownload(){
+
+let filename = document.getElementById("pid").value;
+let token = localStorage.getItem("token");
+
+if(!filename){
+    alert("Enter File Name (example: doctor_1730xxxxx.pdf)");
+    return;
+}
+
+if(!token){
+    alert("Session expired. Please login again.");
+    window.location="/";
+    return;
+}
+
+try{
+
+    // Step 1: Biometric verification
+    let reAuth = await fetch("/verify-download-biometric",{
+        method:"POST",
+        headers:{
+            "Authorization":"Bearer "+token
+        }
+    });
+
+    if(!reAuth.ok){
+        alert("Biometric verification failed");
+        return;
+    }
+
+    let reData = await reAuth.json();
+    localStorage.setItem("token", reData.new_token);
+
+    // Step 2: Download file
+    let response = await fetch("/download-patient-pdf/" + filename,{
+        headers:{
+            "Authorization":"Bearer "+localStorage.getItem("token")
+        }
+    });
+
+    // If JSON error
+    if(response.headers.get("content-type") &&
+       response.headers.get("content-type").includes("application/json")){
+        let errorData = await response.json();
+        alert(errorData.message);
+        return;
+    }
+
+    if(response.status === 404){
+        alert("File not found in server");
+        return;
+    }
+
+    let blob = await response.blob();
+
+    let url = window.URL.createObjectURL(blob);
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+
+    alert("Download Successful — Watermark Secured");
+
+}catch(error){
+    console.log(error);
+    alert("Download failed");
+}
+
+}
+
+</script>
+
+    
+</script>
+
+</body>
+</html>

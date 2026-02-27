@@ -1,0 +1,232 @@
+/* =========================
+   GLOBAL STYLES
+========================= */
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* Animated subtle glow background */
+body::before {
+    content: "";
+    position: fixed;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(0,255,204,0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: moveBg 20s linear infinite;
+    z-index: -1;
+}
+
+@keyframes moveBg {
+    from { transform: translate(0,0); }
+    to { transform: translate(-40px,-40px); }
+}
+
+/* =========================
+   LAYOUT CONTAINERS
+========================= */
+
+.container {
+    margin-top: 60px;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    padding: 25px;
+    margin: 20px auto;
+    width: 450px;
+    border-radius: 15px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(0,255,204,0.6);
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: scale(1.02);
+}
+
+/* =========================
+   BUTTON STYLING
+========================= */
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #00ffcc;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background: #00cc99;
+    box-shadow: 0 0 15px #00ffcc;
+    transform: translateY(-2px);
+}
+
+/* =========================
+   INPUT STYLING
+========================= */
+
+input, select {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 6px;
+    border: none;
+    width: 220px;
+    transition: 0.3s;
+}
+
+input:focus {
+    outline: none;
+    box-shadow: 0 0 10px #00ffcc;
+}
+
+/* =========================
+   RISK LEVEL COLORS
+========================= */
+
+.low {
+    color: #00ff00;
+}
+
+.medium {
+    color: #ffaa00;
+}
+
+.high {
+    color: #ff0000;
+    font-weight: bold;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.5; }
+}
+
+/* =========================
+   BADGES
+========================= */
+
+.badge {
+    background: #00ffcc;
+    color: black;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+/* =========================
+   ALERT BOX
+========================= */
+
+.alert-box {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 6px;
+    background: rgba(255,0,0,0.2);
+    box-shadow: 0 0 15px red;
+}
+
+/* =========================
+   PROGRESS BAR
+========================= */
+
+.progress-container {
+    width: 80%;
+    margin: 10px auto;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+}
+
+.progress-bar {
+    height: 15px;
+    width: 0%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+/* =========================
+   TABLE STYLING (Audit)
+========================= */
+
+table {
+    margin: auto;
+    width: 90%;
+    border-collapse: collapse;
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 0 15px #00ffcc;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+th {
+    background: rgba(0,0,0,0.4);
+}
+
+/* =========================
+   LOGIN BOX
+========================= */
+
+.login-box {
+    background: rgba(255,255,255,0.08);
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 25px #00ffcc;
+    width: 350px;
+    margin: auto;
+    margin-top: 120px;
+}
+
+/* =========================
+   FILE ITEM (Papers)
+========================= */
+
+.file-item {
+    margin: 10px;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+}
+
+/* =========================
+   SCROLLBAR STYLING
+========================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f2027;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #00ffcc;
+    border-radius: 5px;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 768px) {
+    .card {
+        width: 90%;
+    }
+
+    input {
+        width: 80%;
+    }
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Secure Patient PDF Upload</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h2>📄 Upload Patient PDF</h2>
+
+<input type="file" id="pdfFile">
+<button onclick="uploadPDF()">Upload</button>
+
+<h3>Uploaded Files:</h3>
+<div id="fileList"></div>
+
+<script>
+
+if(!localStorage.getItem("token")){
+    window.location.href="/";
+}
+
+async function uploadPDF(){
+
+    let fileInput = document.getElementById("pdfFile");
+    let file = fileInput.files[0];
+
+    let formData = new FormData();
+    formData.append("file", file);
+
+    const response = await fetch("/upload-patient-pdf",{
+        method:"POST",
+        headers:{
+            "Authorization":"Bearer "+localStorage.getItem("token")
+        },
+        body: formData
+    });
+
+    const data = await response.json();
+    alert(data.message);
+
+    loadFiles();
+}
+
+async function loadFiles(){
+
+    const response = await fetch("/list-patient-pdfs",{
+        headers:{
+            "Authorization":"Bearer "+localStorage.getItem("token")
+        }
+    });
+
+    const data = await response.json();
+
+    let html="";
+    data.files.forEach(file=>{
+        html += `<p>
+        ${file}
+        <button onclick="downloadFile('${file}')">Download</button>
+        </p>`;
+    });
+
+    document.getElementById("fileList").innerHTML = html;
+}
+
+function downloadFile(filename){
+    window.location.href="/download-patient-pdf/"+filename;
+}
+
+loadFiles();
+
+</script>
+
+</body>
+</html>

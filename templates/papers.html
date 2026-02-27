@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Research Paper Vault</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 40px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            margin: 20px auto;
+            width: 70%;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        input {
+            padding: 8px;
+            width: 250px;
+            margin: 10px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 8px 15px;
+            background: #00ffcc;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00cc99;
+        }
+
+        .file-item {
+            margin: 10px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 6px;
+        }
+
+        .badge {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📄 Secure Research Paper Vault</h1>
+    <p>Zero Trust Protected Repository</p>
+
+    <h3>Total Papers: <span id="count">0</span></h3>
+
+    <input type="text" id="search" placeholder="Search papers..." onkeyup="filterFiles()">
+    <button onclick="loadPapers()">Refresh</button>
+
+    <div class="card">
+        <div id="fileList"></div>
+    </div>
+
+</div>
+
+<script>
+
+let allFiles = [];
+
+function loadPapers(){
+    fetch("/list-papers", {
+        headers: {
+            "Authorization": "Bearer " + localStorage.getItem("token")
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        allFiles = data.files;
+        document.getElementById("count").innerText = allFiles.length;
+        displayFiles(allFiles);
+    });
+}
+
+function displayFiles(files){
+    let container = document.getElementById("fileList");
+    container.innerHTML = "";
+
+    files.forEach(file => {
+
+        let div = document.createElement("div");
+        div.className = "file-item";
+
+        div.innerHTML = `
+            📁 ${file} 
+            <span class="badge">[Encrypted]</span>
+            <br>
+            <button onclick="downloadFile('${file}')">Download</button>
+        `;
+
+        container.appendChild(div);
+    });
+}
+
+function downloadFile(filename){
+    window.location = "/uploads/" + filename;
+}
+
+function filterFiles(){
+    let keyword = document.getElementById("search").value.toLowerCase();
+
+    let filtered = allFiles.filter(file =>
+        file.toLowerCase().includes(keyword)
+    );
+
+    displayFiles(filtered);
+}
+
+loadPapers();
+
+</script>
+
+</body>
+</html>
